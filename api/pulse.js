@@ -27,7 +27,7 @@ module.exports = async (req, res) => {
     const rx = new RegExp(`(^|[^\\p{L}\\p{N}])${esc}(?=$|[^\\p{L}\\p{N}])`, 'iu');
     const end = Math.floor(now / 1000), start = end - days * 86400;
     const all = await E.fetchHN(topic.includes(' ') ? `"${topic}"` : topic, rx, start, end, { maxMs: 35000 });
-    if (all.length < 25) throw new Error(`Only ${all.length} comments mentioned "${topic}" in the last ${days} days. Try a longer period or a more common topic.`);
+    if (all.length < 25) throw new Error(`Only ${all.length} comment${all.length === 1 ? '' : 's'} mentioned "${topic}" in the last ${days} days. Try a longer period or a more common topic.`);
     const comments = E.cap(all, MAX_TOKENS);
     const tokens = Math.round(comments.reduce((a, c) => a + E.block(c).length, 0) / 4);
     w({ start: true, matched: all.length, comments: comments.length, tokens });
