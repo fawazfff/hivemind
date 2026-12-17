@@ -301,10 +301,6 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
         <div><label for="days">From the last</label><select id="days"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option></select></div>
         <button class="btn-lime" id="run" type="submit">Read the comments</button>
       </form>
-      <details class="key"><summary>Use your own SubQ key</summary>
-        <label class="sr" for="key">SubQ API key</label><input type="password" id="key" placeholder="sk-..." autocomplete="off" spellcheck="false">
-        <p class="note2">The shared key allows a few live runs per visitor each hour. Your key goes with this one request to SubQ and is not stored.</p>
-      </details>
       <div class="status" id="status" role="status" aria-live="polite"></div>
     </div>
   </section>
@@ -443,7 +439,7 @@ $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.write
 let timer=null;
 function status(h,err){const s=$('status');s.className='status on'+(err?' err':'');s.innerHTML=h;}
 $('liveform').addEventListener('submit',async ev=>{
-  ev.preventDefault();const topic=$('q').value.trim(),days=+$('days').value,key=$('key').value.trim();if(topic.length<2)return;
+  ev.preventDefault();const topic=$('q').value.trim(),days=+$('days').value;if(topic.length<2)return;
   document.querySelectorAll('.topic').forEach(b=>b.setAttribute('aria-pressed','false'));
   $('run').disabled=true;const t0=Date.now();let info=null;
   const paint=()=>{const s=Math.round((Date.now()-t0)/1000);
@@ -451,7 +447,7 @@ $('liveform').addEventListener('submit',async ev=>{
       :`<div>Collecting Hacker News comments that mention “${esc(topic)}” from the last ${days} days. <span class="t">${s}s</span></div><div class="bar"><i style="width:3%"></i></div>`);};
   paint();clearInterval(timer);timer=setInterval(paint,1000);
   try{
-    const res=await fetch('/api/pulse',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(key?{topic,days,key}:{topic,days})});
+    const res=await fetch('/api/pulse',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic,days})});
     const rd=res.body.getReader(),dec=new TextDecoder();let buf='',done=null,err=null;
     const handle=line=>{if(!line.trim())return;let j;try{j=JSON.parse(line);}catch(e){return;}if(j.start){info=j;paint();}else if(j.done)done=j;else if(j.error)err=j.error;};
     for(;;){const {value,done:end}=await rd.read();if(end)break;buf+=dec.decode(value,{stream:true});let k;while((k=buf.indexOf('\n'))>=0){handle(buf.slice(0,k));buf=buf.slice(k+1);}}

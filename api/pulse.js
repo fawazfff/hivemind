@@ -11,13 +11,10 @@ module.exports = async (req, res) => {
   const topic = String(b.topic || '').replace(/\s+/g, ' ').trim();
   if (topic.length < 2 || topic.length > 40 || !/^[\p{L}\p{N} .+#'-]+$/u.test(topic)) return fail('Type a topic of 2 to 40 letters or numbers.');
   const days = [7, 30, 90].includes(+b.days) ? +b.days : 30;
-  const own = typeof b.key === 'string' && /^sk-[\w-]{10,}$/.test(b.key.trim()) ? b.key.trim() : '';
   const ip = String(req.headers['x-forwarded-for'] || 'x').split(',')[0].trim();
   const now = Date.now(), list = (hits.get(ip) || []).filter(t => now - t < 3600e3);
-  if (!own) {
-    if (list.length >= PER_HOUR) return fail('Hourly limit reached for this visitor. Paste your own SubQ key under "Use your own key" to keep going.', 429);
-    if (active >= MAX_ACTIVE) return fail('Savant is busy with other visitors. Try again in a minute, or open a saved report.', 429);
-  }
+  if (list.length >= PER_HOUR) return fail('You have used your live runs for this hour. The saved reports above are still open, or try again later.', 429);
+  if (active >= MAX_ACTIVE) return fail('Savant is busy with other visitors. Try again in a minute, or open a saved report.', 429);
   list.push(now); hits.set(ip, list); active++;
   const t0 = Date.now(), w = o => res.write(JSON.stringify(o) + '\n');
   const hb = setInterval(() => w({ wait: Math.round((Date.now() - t0) / 1000) }), 4000);
@@ -31,7 +28,7 @@ module.exports = async (req, res) => {
     const comments = E.cap(all, MAX_TOKENS);
     const tokens = Math.round(comments.reduce((a, c) => a + E.block(c).length, 0) / 4);
     w({ start: true, matched: all.length, comments: comments.length, tokens });
-    const r = await E.run(topic, comments, own || process.env.SUBQ_API_KEY);
+    const r = await E.run(topic, comments, process.env.SUBQ_API_KEY);
     clearInterval(hb);
     w({ done: true, ...r, matched: all.length, seconds: Math.round((Date.now() - t0) / 1000), days, months: E.monthly(comments) });
   } catch (e) { clearInterval(hb); w({ error: String(e.message || e) }); }

@@ -51,7 +51,7 @@ In total, 114 of 120 quotes were found word for word. The other 6 were removed b
 
 - **Saved reports** open instantly. Each has its own link, such as `#rust`, and a "Share on X" button.
 - **Live runs** work on any topic from the last 7, 30 or 90 days, up to 350K tokens. They take about 2 to 4 minutes.
-- The shared key allows a few live runs per visitor each hour. Paste your own SubQ key for more. It goes with that one request and is never stored.
+- Each visitor gets a few live runs per hour. The server holds the SubQ key, so nobody has to bring one.
 - Quotes link to the comment on Hacker News. Usernames are not shown.
 
 ![Mobile](docs/img/mobile.png)

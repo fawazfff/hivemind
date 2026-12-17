@@ -58,7 +58,7 @@ async function savant(input, key, { maxOut = 24000 } = {}) {
   for (let attempt = 0; attempt < 3; attempt++) {
     const r = await fetch(API, { method: 'POST', headers, body: JSON.stringify({ model: MODEL, input, reasoning: { effort: 'low' }, max_output_tokens: maxOut * (attempt + 1), stream: true }) });
     if (r.status === 429) { last = 'Savant is rate limited right now.'; await new Promise(s => setTimeout(s, 15000)); continue; }
-    if (r.status === 401 || r.status === 403) throw new Error('That SubQ key was not accepted.');
+    if (r.status === 401 || r.status === 403) throw new Error('Savant did not accept the server key.');
     if (!r.ok) { last = `Savant returned HTTP ${r.status}.`; continue; }
     const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', out = '';
     for (; ;) {
