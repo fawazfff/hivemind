@@ -111,4 +111,44 @@ async function run(title, comments, key) {
   return { title, tokens, seconds: Math.round((Date.now() - t0) / 1000), comments: comments.length, from: day(comments[0].t), to: day(comments[comments.length - 1].t), ...verify(j, comments) };
 }
 
-module.exports = { fetchHN, cap, block, prompt, savant, verify, monthly, run, day };
+function comparePrompt(ta, a, tb, b) {
+  const sec = (t, cs, L) => `##### SET ${L.toUpperCase()}: COMMENTS ABOUT ${t.toUpperCase()} (${cs.length} comments, ${day(cs[0].t)} to ${day(cs[cs.length - 1].t)}) #####\n\n` + cs.map(c => block(c).replace(/^\[c/, '[' + L)).join('\n');
+  return sec(ta, a, 'a') + '\n\n' + sec(tb, b, 'b') + `
+
+Above are two sets of Hacker News comments: set A mentions "${ta}", set B mentions "${tb}". Each comment in set A starts with [a<id> | <date> | on: <story title>], each in set B with [b<id> | ...].
+Using ONLY these comments, compare how Hacker News talks about ${ta} versus ${tb}.
+1. "verdict": one plain sentence comparing the two crowds.
+2. "a_mood" and "b_mood": one short sentence each on the overall mood of set A and of set B.
+3. "agree": 3 things both crowds say. For each: the point in one sentence, one quote from set A and one from set B.
+4. "split": 4 places the crowds see things differently. For each: a short title (2-5 words), what A says, what B says, one quote from set A and one from set B.
+5. "only_a" and "only_b": 2 concerns each that come up a lot in one set and barely in the other, each with one quote from that set.
+In all text you write, call each set by its topic name (${ta} or ${tb}), never "A", "B", "set A" or "set B".
+QUOTE RULES: every "a" quote must come from a set A comment (id starts with a), every "b" quote from a set B comment (id starts with b). Copy it word for word from that single comment (under 30 words, no ellipses, no edits) and give the id exactly as written, like "a123" or "b456". Prefer quotes that are vivid and stand alone. Never invent ids.
+Return ONLY JSON: {"verdict":"...","a_mood":"...","b_mood":"...","agree":[{"point":"...","a":{"id":"a1","quote":"..."},"b":{"id":"b2","quote":"..."}}],"split":[{"title":"...","a_says":"...","b_says":"...","a":{"id":"a1","quote":"..."},"b":{"id":"b2","quote":"..."}}],"only_a":[{"point":"...","id":"a1","quote":"..."}],"only_b":[{"point":"...","id":"b2","quote":"..."}]}`;
+}
+
+function verifyCompare(j, a, b) {
+  let ok = 0, bad = 0;
+  const mk = cs => { const by = new Map(cs.map(c => [String(c.id), c])), nm = new Map(); return q => {
+    if (!q || !q.quote) { bad++; return null; }
+    const id = String(q.id || '').replace(/^[abc]/i, ''), c = by.get(id), nq = norm(q.quote).replace(/^["']|["']$/g, '');
+    if (c && nq.length >= 8) { if (!nm.has(id)) nm.set(id, norm(c.text)); if (nm.get(id).includes(nq)) { ok++; return { id, quote: q.quote, date: day(c.t), story: c.story }; } }
+    bad++; return null; }; };
+  const A = mk(a), B = mk(b);
+  const agree = (j.agree || []).map(x => ({ point: x.point, a: A(x.a), b: B(x.b) })).filter(x => x.a && x.b);
+  const split = (j.split || []).map(x => ({ title: x.title, a_says: x.a_says, b_says: x.b_says, a: A(x.a), b: B(x.b) })).filter(x => x.a && x.b);
+  const only = (arr, F) => (arr || []).map(x => ({ point: x.point, q: F(x) })).filter(x => x.q).map(x => ({ point: x.point, ...x.q }));
+  return { verdict: j.verdict || '', a_mood: j.a_mood || '', b_mood: j.b_mood || '', agree, split, only_a: only(j.only_a, A), only_b: only(j.only_b, B), checked: { ok, dropped: bad } };
+}
+
+async function compare(ta, a, tb, b, key) {
+  const input = comparePrompt(ta, a, tb, b);
+  const tokens = Math.round(input.length / 4), t0 = Date.now();
+  const out = await savant(input, key);
+  const m = out.match(/\{[\s\S]*\}/); if (!m) throw new Error('Savant did not return a comparison. Try again.');
+  let j; try { j = JSON.parse(m[0]); } catch (e) { throw new Error('Savant returned a comparison we could not read. Try again.'); }
+  const side = (t, cs) => ({ title: t, comments: cs.length, from: day(cs[0].t), to: day(cs[cs.length - 1].t) });
+  return { a: side(ta, a), b: side(tb, b), tokens, seconds: Math.round((Date.now() - t0) / 1000), ...verifyCompare(j, a, b), raw: j };
+}
+
+module.exports = { fetchHN, cap, block, prompt, savant, verify, monthly, run, day, comparePrompt, verifyCompare, compare };

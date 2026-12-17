@@ -3,13 +3,23 @@ const E = require('./_engine.js');
 const MAX_TOKENS = 350000, PER_HOUR = 6, MAX_ACTIVE = 3;
 const hits = new Map(); let active = 0;
 
+function grab(topic, start, end, maxMs) {
+  const esc = topic.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[ -]+/g, '[\\s-]*');
+  const rx = new RegExp(`(^|[^\\p{L}\\p{N}])${esc}(?=$|[^\\p{L}\\p{N}])`, 'iu');
+  return E.fetchHN(topic.includes(' ') ? `"${topic}"` : topic, rx, start, end, { maxMs });
+}
+
 module.exports = async (req, res) => {
   if (req.method !== 'POST') { res.statusCode = 405; return res.end('POST only'); }
   let b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b || '{}'); } catch (e) { b = {}; } } b = b || {};
   res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8'); res.setHeader('Cache-Control', 'no-store');
   const fail = (msg, code = 400) => { res.statusCode = code; res.end(JSON.stringify({ error: msg }) + '\n'); };
-  const topic = String(b.topic || '').replace(/\s+/g, ' ').trim();
-  if (topic.length < 2 || topic.length > 40 || !/^[\p{L}\p{N} .+#'-]+$/u.test(topic)) return fail('Type a topic of 2 to 40 letters or numbers.');
+  const clean = t => String(t || '').replace(/\s+/g, ' ').trim();
+  const okTopic = t => t.length >= 2 && t.length <= 40 && /^[\p{L}\p{N} .+#'-]+$/u.test(t);
+  const pair = Array.isArray(b.compare) ? b.compare.slice(0, 2).map(clean) : null;
+  const topic = pair ? pair.join(' vs ') : clean(b.topic);
+  if (pair) { if (pair.length !== 2 || !pair.every(okTopic)) return fail('Type two topics of 2 to 40 letters or numbers.'); if (pair[0].toLowerCase() === pair[1].toLowerCase()) return fail('Pick two different topics.'); }
+  else if (!okTopic(topic)) return fail('Type a topic of 2 to 40 letters or numbers.');
   const days = [7, 30, 90].includes(+b.days) ? +b.days : 30;
   const ip = String(req.headers['x-forwarded-for'] || 'x').split(',')[0].trim();
   const now = Date.now(), list = (hits.get(ip) || []).filter(t => now - t < 3600e3);
@@ -20,9 +30,20 @@ module.exports = async (req, res) => {
   const hb = setInterval(() => w({ wait: Math.round((Date.now() - t0) / 1000) }), 4000);
   try {
     w({ stage: 'fetching', days });
+    const end = Math.floor(now / 1000), start = end - days * 86400;
+    if (pair) {
+      const sets = await Promise.all(pair.map(t => grab(t, start, end, 30000)));
+      sets.forEach((all, i) => { if (all.length < 25) throw new Error(`Only ${all.length} comment${all.length === 1 ? '' : 's'} mentioned "${pair[i]}" in the last ${days} days. Try a longer period or a more common topic.`); });
+      const ids = new Set(sets[0].map(c => c.id));
+      const a = E.cap(sets[0], MAX_TOKENS / 2), bb = E.cap(sets[1].filter(c => !ids.has(c.id)), MAX_TOKENS / 2);
+      const tokens = Math.round([...a, ...bb].reduce((x, c) => x + E.block(c).length, 0) / 4);
+      w({ start: true, compare: true, comments: a.length + bb.length, tokens });
+      const { raw, ...r } = await E.compare(pair[0], a, pair[1], bb, process.env.SUBQ_API_KEY);
+      clearInterval(hb);
+      return w({ done: true, compare: true, ...r, seconds: Math.round((Date.now() - t0) / 1000), days });
+    }
     const esc = topic.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[ -]+/g, '[\\s-]*');
     const rx = new RegExp(`(^|[^\\p{L}\\p{N}])${esc}(?=$|[^\\p{L}\\p{N}])`, 'iu');
-    const end = Math.floor(now / 1000), start = end - days * 86400;
     const all = await E.fetchHN(topic.includes(' ') ? `"${topic}"` : topic, rx, start, end, { maxMs: 35000 });
     if (all.length < 25) throw new Error(`Only ${all.length} comment${all.length === 1 ? '' : 's'} mentioned "${topic}" in the last ${days} days. Try a longer period or a more common topic.`);
     const comments = E.cap(all, MAX_TOKENS);

@@ -7,6 +7,9 @@
 <meta name="description" content="SubQ Savant reads every Hacker News comment on a topic in one request and maps the camps, how opinion shifted, and what people actually complain about. Every quote is checked against the comment it came from.">
 <meta property="og:title" content="Hivemind: what Hacker News really thinks">
 <meta property="og:description" content="Thousands of Hacker News comments, read in one Savant request. Camps, shifts and problems, every quote checked.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://hivemind-savant.vercel.app/">
+<meta property="og:image" content="https://hivemind-savant.vercel.app/og/home.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://hivemind-savant.vercel.app/og/home.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Gochi+Hand&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -166,6 +169,40 @@ figure.q figcaption a:hover{color:#1d5fb0}
 .problems h4{font-size:18px;font-weight:700}
 .checked{margin-top:28px;font-size:14px;color:var(--ink3)}
 
+
+/* ---------- compare ---------- */
+#vs{padding:72px 0 10px;border-top:1px dashed #cfd6e0;margin-top:56px}
+.vs-head{text-align:center}
+.vs-head h2{font:700 clamp(32px,4.4vw,54px)/1.08 "Manrope",sans-serif;letter-spacing:-.035em;margin:0}
+.vs-head h2 .hand{font-weight:400;letter-spacing:0;color:#1d5fb0}
+.vs-head p{color:var(--ink3);font-size:18px;max-width:60ch;margin:16px auto 0}
+.topic .vs{font:400 15px "Gochi Hand",cursive;color:var(--ink3)}
+.topic[aria-pressed=true] .vs{color:var(--lime)}
+#vsout{display:none;padding-top:48px}
+#vsout:focus,#report:focus{outline:none}
+#vsout.on{display:block;animation:rise .32s ease-out both}
+.vs-title{font:400 clamp(38px,5vw,66px)/.95 "Anton",Impact,sans-serif;text-transform:uppercase;letter-spacing:.005em;margin:0}
+.vs-title em{font:400 .5em "Gochi Hand",cursive;text-transform:none;color:var(--ink3);font-style:normal;padding:0 .2em;vertical-align:middle}
+.moods{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+.mood{border-radius:22px;padding:22px}
+.mood.a{background:var(--dark);color:#fff}.mood.b{background:var(--lime);color:var(--ink)}
+.mood .who{font:400 22px "Gochi Hand",cursive;opacity:.85}
+.mood p{margin:6px 0 0;font:600 19px/1.4 "Manrope",sans-serif;letter-spacing:-.01em}
+.mood .n{font:400 13px "JetBrains Mono",monospace;opacity:.75;margin-top:10px}
+.splits,.agrees{display:flex;flex-direction:column;gap:14px;margin-top:20px}
+.split,.agree{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px}
+.split h4,.agree h4{font-size:19px;font-weight:800;letter-spacing:-.02em;margin:0 0 8px}
+.side{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.side .lbl{font:400 20px "Gochi Hand",cursive;color:var(--ink3);margin-top:4px;display:flex;align-items:center;gap:8px}
+.side .lbl i{width:10px;height:10px;border-radius:50%;display:inline-block;background:var(--dark)}
+.side .lbl.b i{background:#9ccc1f}
+.side .says{margin:2px 0 0;color:var(--ink2)}
+.onlys{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+.only{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px}
+.only h4{font:400 24px "Gochi Hand",cursive;margin:0;color:var(--ink3)}
+.only .item{margin-top:14px}.only .item b{display:block;font-size:17px;letter-spacing:-.01em}
+@media (max-width:720px){.moods,.side,.onlys{grid-template-columns:1fr}.side{gap:6px}}
+
 /* ---------- dark technical band ---------- */
 .darkband{background:var(--dark);color:#fff;padding:96px 0;margin-top:72px;border-radius:40px 40px 0 0}
 .darkband h2{font:400 clamp(44px,6.4vw,84px)/.92 "Anton",Impact,sans-serif;text-transform:uppercase;color:var(--lime)}
@@ -321,6 +358,38 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
     <div class="sec"><h3>What people actually complain about</h3><p class="k">Problems reported from real use, not predictions.</p><ul class="problems" id="problems"></ul></div>
     <p class="checked" id="checked"></p>
   </section>
+  <section id="vs" aria-labelledby="vs-h">
+    <div class="vs-head">
+      <h2 id="vs-h">Two crowds, <span class="hand">one read.</span></h2>
+      <p>Pick a pair. Savant reads both sets of comments together in a single request, then shows where the two crowds agree, where they split, and what only one side worries about.</p>
+    </div>
+    <div class="topics" id="vslist"></div>
+    <div class="live">
+      <form id="vsform">
+        <div class="f-topic"><label for="qa">Compare</label><input id="qa" type="text" maxlength="40" placeholder="for example: Rust" autocomplete="off" required></div>
+        <div class="f-topic"><label for="qb">with</label><input id="qb" type="text" maxlength="40" placeholder="for example: Go" autocomplete="off" required></div>
+        <div><label for="vdays">From the last</label><select id="vdays"><option value="30">30 days</option><option value="90" selected>90 days</option></select></div>
+        <button class="btn-lime" id="vrun" type="submit">Compare them</button>
+      </form>
+      <div class="status" id="vstatus" role="status" aria-live="polite"></div>
+    </div>
+    <div id="vsout" tabindex="-1">
+      <div class="r-top">
+        <h3 class="vs-title" id="vs-t"></h3>
+        <div class="r-actions">
+          <a class="btn" id="vshare-x" href="#" target="_blank" rel="noopener">Share on X</a>
+          <button class="btn" id="vcopy" type="button">Copy link</button>
+        </div>
+      </div>
+      <p class="verdict" id="vs-verdict"></p>
+      <div class="meta" id="vs-meta"></div>
+      <div class="moods" id="vs-moods"></div>
+      <div class="sec"><h3>Where they split</h3><p class="k">Same subject, different answers. Each side in its own words.</p><div class="splits" id="vs-split"></div></div>
+      <div class="sec"><h3>Where they agree</h3><p class="k">Points both crowds make, one quote from each.</p><div class="agrees" id="vs-agree"></div></div>
+      <div class="sec"><h3>What only one side brings up</h3><p class="k">Concerns that come up a lot in one set of comments and barely in the other.</p><div class="onlys" id="vs-only"></div></div>
+      <p class="checked" id="vs-checked"></p>
+    </div>
+  </section>
 </div>
 
 <section class="band" id="how" aria-labelledby="how-h"><div class="wrap">
@@ -420,10 +489,10 @@ function render(r,saved){
   $('shifts').innerHTML=r.shifts.map(s=>`<article class="shift"><h4>${esc(s.shift)}</h4><div class="pair"><div><div class="lbl hand">earlier</div>${quote(s.early)}</div><div><div class="lbl hand">later</div>${quote(s.late)}</div></div></article>`).join('');
   $('problems').innerHTML=r.problems.map(p=>`<li><h4>${esc(p.problem)}</h4>${quote(p)}</li>`).join('');
   $('checked').textContent=`${r.checked.ok} quotes shown, every one found word for word in the comment it links to.`+(r.checked.dropped?` ${r.checked.dropped} more ${r.checked.dropped>1?'were':'was'} removed because they could not be found.`:'');
-  const url=location.origin+location.pathname+(saved?'#'+r.slug:'');
+  const url=location.origin+'/'+(saved?r.slug:'');
   const text=`Hacker News on ${r.title}, read from ${r.comments.toLocaleString()} comments in one go: ${r.verdict}`.slice(0,230);
   $('share-x').href='https://x.com/intent/post?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(url);
-  $('copy').style.display=saved?'':'none';
+  $('copy').style.display=saved?'':'none';$('copy').dataset.url=url;
   const el=$('report');el.classList.remove('on');void el.offsetWidth;el.classList.add('on');
 }
 const cache={};
@@ -434,7 +503,7 @@ async function openSaved(slug,scroll){
     if(scroll){$('report').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});$('report').focus({preventScroll:true});}
   }catch(e){status('That report could not be loaded.',true);}
 }
-$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);$('copy').textContent='Copied';}catch(e){$('copy').textContent='Copy failed';}setTimeout(()=>$('copy').textContent='Copy link',1600);});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('copy').dataset.url||location.href);$('copy').textContent='Copied';}catch(e){$('copy').textContent='Copy failed';}setTimeout(()=>$('copy').textContent='Copy link',1600);});
 
 let timer=null;
 function status(h,err){const s=$('status');s.className='status on'+(err?' err':'');s.innerHTML=h;}
@@ -458,8 +527,61 @@ $('liveform').addEventListener('submit',async ev=>{
   finally{$('run').disabled=false;}
 });
 
+
+// ---------- compare ----------
+const COMPARES = __COMPARES__;
+$('vslist').innerHTML=COMPARES.map(c=>`<button class="topic" type="button" aria-pressed="false" data-slug="${c.slug}">${esc(c.a)} <span class="vs">vs</span> ${esc(c.b)}</button>`).join('');
+$('vslist').querySelectorAll('.topic').forEach(b=>b.addEventListener('click',()=>openCompare(b.dataset.slug,true)));
+function renderVs(c,saved){
+  const nm=t=>String(t||'').replace(/\b[Ss]et A\b|^A\b/g,c.a.title).replace(/\b[Ss]et B\b|^B\b/g,c.b.title).replace(/\bA's\b/g,c.a.title+"'s").replace(/\bB's\b/g,c.b.title+"'s");
+  $('vs-t').innerHTML=`${esc(c.a.title)}<em>vs</em>${esc(c.b.title)}`;
+  $('vs-verdict').textContent=nm(c.verdict);
+  $('vs-meta').innerHTML=[`<span><b>${(c.a.comments+c.b.comments).toLocaleString()}</b> comments read</span>`,`<span><b>${fmtK(c.tokens)}</b> tokens in one request</span>`,`<span><b>${c.seconds}s</b> ${saved?'when it was built':'to answer'}</span>`].join('');
+  $('vs-moods').innerHTML=[['a',c.a,c.a_mood],['b',c.b,c.b_mood]].map(([k,s,m])=>`<div class="mood ${k}"><div class="who">${esc(s.title)}</div><p>${esc(nm(m))}</p><div class="n">${s.comments.toLocaleString()} comments, ${fdate(s.from)} to ${fdate(s.to)}</div></div>`).join('');
+  const lbl=(k,t)=>`<div class="lbl ${k}"><i></i>${esc(t)}</div>`;
+  $('vs-split').innerHTML=c.split.map(x=>`<article class="split"><h4>${esc(x.title)}</h4><div class="side"><div>${lbl('a',c.a.title)}<p class="says">${esc(nm(x.a_says))}</p>${quote(x.a)}</div><div>${lbl('b',c.b.title)}<p class="says">${esc(nm(x.b_says))}</p>${quote(x.b)}</div></div></article>`).join('');
+  $('vs-agree').innerHTML=c.agree.map(x=>`<article class="agree"><h4>${esc(nm(x.point))}</h4><div class="side"><div>${lbl('a',c.a.title)}${quote(x.a)}</div><div>${lbl('b',c.b.title)}${quote(x.b)}</div></div></article>`).join('');
+  $('vs-only').innerHTML=[[c.a.title,c.only_a],[c.b.title,c.only_b]].map(([t,arr])=>`<div class="only"><h4>only ${esc(t)}</h4>${arr.map(o=>`<div class="item"><b>${esc(nm(o.point))}</b>${quote(o)}</div>`).join('')}</div>`).join('');
+  $('vs-checked').textContent=`${c.checked.ok} quotes shown, every one found word for word in a comment from the right side.`+(c.checked.dropped?` ${c.checked.dropped} more ${c.checked.dropped>1?'were':'was'} removed because they could not be found.`:'');
+  const url=location.origin+'/'+(saved?c.slug:'');
+  const text=`${c.a.title} vs ${c.b.title}, from ${(c.a.comments+c.b.comments).toLocaleString()} Hacker News comments read in one go: ${c.verdict}`.slice(0,230);
+  $('vshare-x').href='https://x.com/intent/post?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(url);
+  $('vcopy').style.display=saved?'':'none';$('vcopy').dataset.url=url;
+  const el=$('vsout');el.classList.remove('on');void el.offsetWidth;el.classList.add('on');
+}
+async function openCompare(slug,scroll){
+  document.querySelectorAll('#vslist .topic').forEach(b=>b.setAttribute('aria-pressed',b.dataset.slug===slug?'true':'false'));
+  try{const c=cache['vs:'+slug]||(cache['vs:'+slug]=await (await fetch('compare/'+slug+'.json')).json());renderVs(c,true);
+    if(location.hash!=='#'+slug)history.replaceState(null,'','#'+slug);
+    if(scroll){$('vsout').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});$('vsout').focus({preventScroll:true});}
+  }catch(e){vstatus('That comparison could not be loaded.',true);}
+}
+$('vcopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('vcopy').dataset.url||location.href);$('vcopy').textContent='Copied';}catch(e){$('vcopy').textContent='Copy failed';}setTimeout(()=>$('vcopy').textContent='Copy link',1600);});
+let vtimer=null;
+function vstatus(h,err){const s=$('vstatus');s.className='status on'+(err?' err':'');s.innerHTML=h;}
+$('vsform').addEventListener('submit',async ev=>{
+  ev.preventDefault();const a=$('qa').value.trim(),b=$('qb').value.trim(),days=+$('vdays').value;if(a.length<2||b.length<2)return;
+  document.querySelectorAll('#vslist .topic').forEach(x=>x.setAttribute('aria-pressed','false'));
+  $('vrun').disabled=true;const t0=Date.now();let info=null;
+  const paint=()=>{const s=Math.round((Date.now()-t0)/1000);
+    vstatus(info?`<div>Savant is reading <b>${info.comments.toLocaleString()}</b> comments about “${esc(a)}” and “${esc(b)}”, about <b>${fmtK(info.tokens)}</b> tokens, in one request. <span class="t">${s}s</span></div><div>Usually two to four minutes. Keep this tab open.</div><div class="bar"><i style="width:${Math.min(95,s/200*100)}%"></i></div>`
+      :`<div>Collecting Hacker News comments on both topics from the last ${days} days. <span class="t">${s}s</span></div><div class="bar"><i style="width:3%"></i></div>`);};
+  paint();clearInterval(vtimer);vtimer=setInterval(paint,1000);
+  try{
+    const res=await fetch('/api/pulse',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({compare:[a,b],days})});
+    const rd=res.body.getReader(),dec=new TextDecoder();let buf='',done=null,err=null;
+    const handle=line=>{if(!line.trim())return;let j;try{j=JSON.parse(line);}catch(e){return;}if(j.start){info=j;paint();}else if(j.done)done=j;else if(j.error)err=j.error;};
+    for(;;){const {value,done:end}=await rd.read();if(end)break;buf+=dec.decode(value,{stream:true});let k;while((k=buf.indexOf('\n'))>=0){handle(buf.slice(0,k));buf=buf.slice(k+1);}}
+    handle(buf);clearInterval(vtimer);
+    if(done){$('vstatus').className='status';history.replaceState(null,'',location.pathname);renderVs(done,false);$('vsout').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});$('vsout').focus({preventScroll:true});}
+    else vstatus(esc(err||'Something went wrong. Try again, or open a saved comparison.'),true);
+  }catch(e){clearInterval(vtimer);vstatus('Could not reach the server. Check your connection and try again.',true);}
+  finally{$('vrun').disabled=false;}
+});
 const first=REPORTS.find(r=>'#'+r.slug===location.hash)||REPORTS[0];
-if(first)openSaved(first.slug,!!location.hash);
+const firstVs=COMPARES.find(c=>'#'+c.slug===location.hash);
+if(first)openSaved(first.slug,!!location.hash&&!firstVs);
+if(COMPARES.length){if(firstVs)openCompare(firstVs.slug,true);else{const c0=COMPARES[0];fetch('compare/'+c0.slug+'.json').then(r=>r.json()).then(c=>{cache['vs:'+c0.slug]=c;renderVs(c,true);document.querySelector('#vslist .topic').setAttribute('aria-pressed','true');}).catch(()=>{});}}
 
 // ---------- sky art ----------
 function rng(seed){return()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646;};}

@@ -2,6 +2,10 @@
 
 **What Hacker News really thinks, read from every comment.**
 
+| 36,463 | 1.5M | 114 of 120 | 52 of 54 |
+|---|---|---|---|
+| comments read across 6 saved reports | tokens in a single Savant request | report quotes verified word for word | quotes verified across 3 head-to-head comparisons |
+
 Hivemind collects every Hacker News comment that mentions a topic (8,527 of them for "vibe coding") and gives all of them to **SubQ Savant in a single request**, up to 1.5 million tokens. Savant maps the camps of opinion, how the conversation moved over time, and what people actually complain about. Every quote is checked word for word against the comment it links to.
 
 Live site: https://hivemind-savant.vercel.app
@@ -9,6 +13,12 @@ Live site: https://hivemind-savant.vercel.app
 Demo video (1:45, with narration): [docs/demo.mp4](docs/demo.mp4)
 
 ![Hivemind](docs/img/home.png)
+
+**New:**
+- **Compare two topics.** Savant reads both crowds in one request and shows where they agree, where they split, and what only one side worries about. Saved: Rust vs Zig, Vibe coding vs Claude Code, Kubernetes vs Self-hosting. You can also run your own pair live.
+- **Share any report.** Every saved report and comparison has its own link (like [hivemind-savant.vercel.app/rust](https://hivemind-savant.vercel.app/rust)) with a preview card showing the verdict, a real quote and the numbers.
+
+![Share card](site/og/rust.png)
 
 ## The problem
 
@@ -47,6 +57,18 @@ The site shows the pipeline and the numbers from every real run, including the c
 
 In total, 114 of 120 quotes were found word for word. The other 6 were removed before anything was shown.
 
+## Saved comparisons
+
+Both sets of comments go into the same request. Comments are tagged by side, and a quote only counts if it is found in a comment from the side it is credited to.
+
+| Pair | Comments read | Tokens, one request | Time | Quotes verified |
+|---|---|---|---|---|
+| [Rust vs Zig](https://hivemind-savant.vercel.app/rust-vs-zig) | 1,061 + 543 | 249K | 97 s | 18 / 18 |
+| [Vibe coding vs Claude Code](https://hivemind-savant.vercel.app/vibe-coding-vs-claude-code) | 3,392 + 3,359 | 1.21M | 129 s | 17 / 18 |
+| [Kubernetes vs Self-hosting](https://hivemind-savant.vercel.app/kubernetes-vs-self-hosting) | 2,629 + 3,537 | 1.21M | 113 s | 17 / 18 |
+
+Rust vs Zig was run live from the site's compare form (last 90 days), then saved.
+
 ## Try it
 
 - **Saved reports** open instantly. Each has its own link, such as `#rust`, and a "Share on X" button.
@@ -62,7 +84,9 @@ In total, 114 of 120 quotes were found word for word. The other 6 were removed b
 pip install requests
 python pipeline/topics.py            # fetch comments for the saved topics into data/topics/
 SUBQ_API_KEY=... node pipeline/reports.js   # build site/reports/*.json (Node 18+)
+SUBQ_API_KEY=... node pipeline/compares.js rust:zig   # build site/compare/*.json from two saved topics
 python pipeline/build_site.py        # build site/index.html
+node pipeline/share.js               # share pages site/<slug>/ and preview cards site/og/ (needs Playwright)
 ```
 
 Deploy on Vercel with `SUBQ_API_KEY` set. `api/pulse.js` is a plain Node function with no dependencies.
@@ -72,6 +96,7 @@ Deploy on Vercel with `SUBQ_API_KEY` set. `api/pulse.js` is a plain Node functio
 - `api/_engine.js`: fetching, the prompt, the single Savant request (streamed), quote checks.
 - `api/pulse.js`: the live endpoint. Streams NDJSON with keep-alives.
 - `pipeline/hn.py`, `pipeline/topics.py`: fetch and filter comments for saved topics.
-- `pipeline/reports.js`, `pipeline/build_site.py`: build the saved reports and the page.
+- `pipeline/reports.js`, `pipeline/compares.js`, `pipeline/build_site.py`: build the saved reports, comparisons and the page.
+- `pipeline/share.js`: one share page per report with its own link preview card.
 
 Built for SubQ's Contextmaxxing competition, on `subq-savant-1.4`. Comment data comes from the public Hacker News API.
