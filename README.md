@@ -6,7 +6,7 @@ Hivemind collects every Hacker News comment that mentions a topic (8,527 of them
 
 Live site: https://hivemind-savant.vercel.app
 
-Demo video (1:15, with narration): [docs/demo.mp4](docs/demo.mp4)
+Demo video (1:45, with narration): [docs/demo.mp4](docs/demo.mp4)
 
 ![Hivemind](docs/img/home.png)
 
@@ -16,7 +16,7 @@ When you want to know what developers think about something, you read one thread
 
 ## How Hivemind solves it
 
-1. **Every comment, not a sample.** `pipeline/hn.py` (saved reports) and `api/_engine.js` (live) pull every comment that mentions the topic from the public HN Algolia API. A strict whole-word filter keeps only real mentions, so "Rust" never matches "trust". Comments are lined up oldest first with dates.
+1. **Every comment, not a sample.** `pipeline/hn.py` (saved reports) and `api/_engine.js` (live) pull every comment that mentions the topic from the public HN Algolia API. Typo matching is switched off and a strict whole-word filter keeps only real mentions, so "Rust" never matches "trust". Comments are lined up oldest first with dates.
 2. **One request.** All of it goes to Savant at once. Seeing the whole period side by side is what lets it group people into camps and compare early comments with late ones. Chunking would lose exactly that.
 3. **Every quote checked.** Savant has to cite the comment id for every quote. Hivemind looks up that comment and checks that the quote is in it word for word. Failures are removed, and the report says how many.
 
@@ -27,6 +27,12 @@ When you want to know what developers think about something, you read one thread
 Camps and shifts are only visible across the whole conversation. A topic like vibe coding is 1.5M tokens of comments over two years. Savant reads all of it in one pass, so it can say "early 2025 was about jokes and definitions, late 2026 is about security incidents", backed by a quote from each end.
 
 We tested where quality holds up. A 3.75M-token run on a noisy topic verified only 2 of 20 quotes. Filtering to real mentions and staying around 1.5M or below gave 17 to 20 of 20. Hivemind keeps every run in that range, thinning evenly over time when a topic has more.
+
+## Under the hood
+
+![Under the hood](docs/img/hood.png)
+
+The site shows the pipeline and the numbers from every real run, including the chart we built Hivemind around: quotes found word for word, out of 20, against how much text we sent. An unfiltered 3.75M-token run got 2 of 20. Filtered runs at 1.5M or below got 17 to 20 of 20.
 
 ## Saved reports
 

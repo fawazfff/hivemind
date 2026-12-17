@@ -16,7 +16,7 @@ def fetch(query, pattern, start, end, step_days=3, log=print):
         while True:
             for a in range(4):
                 try:
-                    r = requests.get(API, params={'query': query, 'tags': 'comment', 'hitsPerPage': 1000, 'page': page,
+                    r = requests.get(API, params={'query': query, 'tags': 'comment', 'typoTolerance': 'false', 'hitsPerPage': 1000, 'page': page,
                                                   'numericFilters': f'created_at_i>={t},created_at_i<{t2}'}, timeout=40)
                     if r.status_code == 200: break
                 except Exception: pass

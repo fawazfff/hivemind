@@ -14,7 +14,7 @@ async function fetchHN(query, rx, start, end, { maxMs = 40000 } = {}) {
   while (t2 > start) {
     if (Date.now() - t0 > maxMs) break;
     const t = Math.max(start, t2 - step);
-    const u = `${ALGOLIA}?query=${encodeURIComponent(query)}&tags=comment&hitsPerPage=1000&numericFilters=${encodeURIComponent(`created_at_i>=${t},created_at_i<${t2}`)}`;
+    const u = `${ALGOLIA}?query=${encodeURIComponent(query)}&tags=comment&typoTolerance=false&hitsPerPage=1000&numericFilters=${encodeURIComponent(`created_at_i>=${t},created_at_i<${t2}`)}`;
     let j = null;
     for (let a = 0; a < 3 && !j; a++) { try { const r = await fetch(u); if (r.ok) j = await r.json(); } catch (e) { } if (!j) await new Promise(r => setTimeout(r, 1500)); }
     if (!j) throw new Error('Could not reach Hacker News search. Try again in a minute.');
