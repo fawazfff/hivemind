@@ -1,3 +1,5 @@
 __pycache__/
 .vercel/
 node_modules/
+# Generated HN comment dumps can contain personal data; keep them local.
+data/topics/*.json
