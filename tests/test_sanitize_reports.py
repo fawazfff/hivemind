@@ -1,5 +1,8 @@
 import unittest
-from pipeline.sanitize_reports import sanitize_report
+import json
+import tempfile
+from pathlib import Path
+from pipeline.sanitize_reports import sanitize_report, sanitize_saved_reports
 
 
 class SavedReportSanitizationTests(unittest.TestCase):
@@ -45,3 +48,24 @@ class SavedReportSanitizationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_saved_report_writer_produces_valid_json_with_real_newline(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            reports = root / "site" / "reports"
+            reports.mkdir(parents=True)
+            source = {
+                "camps": [{"point": "Hiring", "quotes": [
+                    {"quote": "email me at person@example.com", "story": "Ask HN: Who wants to be hired? (December 2026)"}
+                ]}],
+                "checked": {"ok": 1, "dropped": 0}
+            }
+            target = reports / "sample.json"
+            target.write_text(json.dumps(source), encoding="utf-8")
+            changed = sanitize_saved_reports(root)
+            self.assertEqual(len(changed), 1)
+            written = target.read_text(encoding="utf-8")
+            self.assertTrue(written.endswith("\\n"))
+            self.assertFalse(written.endswith("\\\\n"))
+            self.assertIsInstance(json.loads(written), dict)
