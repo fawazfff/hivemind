@@ -83,7 +83,8 @@ Rust vs Zig was run live from the site's compare form (last 90 days), then saved
 ## Try it
 
 - **Saved reports** open instantly. Each has its own link, such as `#rust`, and a "Share on X" button.
-- **Live runs** work on any topic from the last 7, 30 or 90 days, up to 350K tokens. They take about 2 to 4 minutes.
+- **Live runs** search a 7, 30 or 90-day window and send up to 350K tokens to Savant. Collection requires at least 25 matching comments; if a topic is too quiet, the run stops before calling Savant and suggests a longer period or a more common topic.
+- **Production spot-check (18 Dec 2026):** A 7-day search for “Bun” found 23 comments and correctly stopped without a Savant request. Expanding to 30 days found 65 comments across the full requested date range, sent approximately 10.8K tokens, and returned a report in 96 seconds. This is one measured run, not a latency guarantee.
 - Live runs that hit the server's collection time budget are marked partial and show the requested date range alongside the range actually searched.
 - Each visitor gets a few live runs per hour. The server holds the SubQ key, so nobody has to bring one.
 - Quotes link to the comment on Hacker News. Usernames are not shown. Email addresses are redacted from locally generated raw datasets; those raw datasets are not committed to the public repository. The published saved-report JSON files were checked and contain no email addresses.
