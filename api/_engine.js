@@ -1,8 +1,8 @@
 // Hivemind engine: every comment goes to SubQ Savant in ONE request; every quote is re-checked against the comment it is credited to.
 const API = 'https://api.subq.ai/v1/responses', MODEL = 'subq-savant-1.4';
 const ALGOLIA = 'https://hn.algolia.com/api/v1/search_by_date';
-const EMAIL_RE = /(?<![\\w.+-])[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}(?![\\w.-])/gi;
-const JOB_THREAD_RE = /^\\s*(?:ask hn:\\s*)?who (?:is hiring|wants to be hired)\\b/i;
+const EMAIL_RE = /(?<![\w.+-])[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}(?![\w.-])/gi;
+const JOB_THREAD_RE = /^\s*(?:ask hn:\s*)?who (?:is hiring|wants to be hired)\b/i;
 
 const norm = s => String(s).replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2013\u2014]/g, '-').replace(/[*_#>|`]/g, '').replace(/\s+/g, ' ').toLowerCase().trim();
 const day = t => new Date(t * 1000).toISOString().slice(0, 10);
