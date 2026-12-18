@@ -12,6 +12,6 @@ cmp = []
 for s in VS:
     p = os.path.join(R, 'site', 'compare', s + '.json')
     if os.path.exists(p):
-        j = json.load(open(p)); cmp.append({'slug': s, 'a': j['a']['title'], 'b': j['b']['title'], 'comments': j['a']['comments'] + j['b']['comments'], 'tokens': j['tokens'], 'seconds': j['seconds'], 'ok': j['checked']['ok'], 'dropped': j['checked']['dropped']})
+        j = json.load(open(p)); cmp.append({'slug': s, 'a': j['a']['title'], 'b': j['b']['title'], 'comments': j['a']['comments'] + j['b']['comments'], 'tokens': j['tokens'], 'seconds': j['seconds'], 'ok': j['checked']['ok'], 'dropped': j['checked']['dropped'], 'filtered': j['checked'].get('filtered', 0)})
 t = open(os.path.join(R, 'site', 'template.html')).read().replace('__REPORTS__', json.dumps(rep)).replace('__COMPARES__', json.dumps(cmp))
 open(os.path.join(R, 'site', 'index.html'), 'w').write(t); print('built', [r['slug'] for r in rep])
