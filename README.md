@@ -73,6 +73,7 @@ Rust vs Zig was run live from the site's compare form (last 90 days), then saved
 
 - **Saved reports** open instantly. Each has its own link, such as `#rust`, and a "Share on X" button.
 - **Live runs** work on any topic from the last 7, 30 or 90 days, up to 350K tokens. They take about 2 to 4 minutes.
+- Live runs that hit the server's collection time budget are marked partial and show the requested date range alongside the range actually searched.
 - Each visitor gets a few live runs per hour. The server holds the SubQ key, so nobody has to bring one.
 - Quotes link to the comment on Hacker News. Usernames are not shown.
 
