@@ -83,7 +83,7 @@ def sanitize_saved_reports(root=None):
             original = json.loads(path.read_text(encoding="utf-8"))
             cleaned = sanitize_report(original)
             if cleaned != original:
-                path.write_text(json.dumps(cleaned, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+                path.write_text(json.dumps(cleaned, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
                 changed.append((str(path.relative_to(root)), cleaned.get("checked", {}).get("filtered", 0)))
     return changed
 
