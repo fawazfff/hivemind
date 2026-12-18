@@ -119,6 +119,7 @@ function monthly(comments) {
 }
 
 async function run(title, comments, key) {
+  if (!Array.isArray(comments) || comments.length === 0) throw new Error('No comments were available to analyze. Try a broader topic or date range.');
   const input = prompt(title, comments);
   const tokens = Math.round(input.length / 4), t0 = Date.now();
   const out = await savant(input, key);
@@ -158,6 +159,9 @@ function verifyCompare(j, a, b) {
 }
 
 async function compare(ta, a, tb, b, key) {
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length === 0 || b.length === 0) {
+    throw new Error('Both topics need comments before a comparison can run. Try broader topics or a longer date range.');
+  }
   const input = comparePrompt(ta, a, tb, b);
   const tokens = Math.round(input.length / 4), t0 = Date.now();
   const out = await savant(input, key);
