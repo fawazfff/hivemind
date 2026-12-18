@@ -1,14 +1,15 @@
 # Hivemind
 
-**What Hacker News really thinks, read from every comment.**
+**What Hacker News really thinks, read across the comments that matter.**
 
 | 36,463 | 1.5M | 114 of 120 | 52 of 54 |
 |---|---|---|---|
 | comments read across 6 saved reports | tokens in a single Savant request | report quotes verified word for word | quotes verified across 3 head-to-head comparisons |
 
-Hivemind collects every Hacker News comment that mentions a topic (8,527 of them for "vibe coding") and gives all of them to **SubQ Savant in a single request**, up to 1.5 million tokens. Savant maps the camps of opinion, how the conversation moved over time, and what people actually complain about. Every quote is checked word for word against the comment it links to.
+Hivemind collects matching Hacker News comments across the selected period, excluding monthly hiring threads, and gives the resulting corpus to **SubQ Savant in a single request**, up to 1.5 million tokens. Savant maps the camps of opinion, how the conversation moved over time, and what people actually complain about. Every quote is checked word for word against the comment it links to.
 
 Live site: https://hivemind-savant.vercel.app
+Built for SubQ Contextmaxxing, **Best Document Intelligence ($5,000 prize)**.
 
 Demo video (1:45, with narration): [docs/demo.mp4](docs/demo.mp4)
 
@@ -20,13 +21,16 @@ Demo video (1:45, with narration): [docs/demo.mp4](docs/demo.mp4)
 
 ![Share card](site/og/rust.png)
 
+**Competition post:** Add the public X thread URL here before submitting.
+
+
 ## The problem
 
 When you want to know what developers think about something, you read one thread. One thread is one moment and one crowd. The real opinion is spread across hundreds of threads and thousands of comments over months or years. Nobody can read that, and the tools that try (summarise a single thread, or score sentiment as positive or negative) can't tell you who the camps are or how they changed.
 
 ## How Hivemind solves it
 
-1. **Every comment, not a sample.** `pipeline/hn.py` (saved reports) and `api/_engine.js` (live) pull every comment that mentions the topic from the public HN Algolia API. Typo matching is switched off and a strict whole-word filter keeps only real mentions, so "Rust" never matches "trust". Comments are lined up oldest first with dates.
+1. **A broad, filtered corpus.** `pipeline/hn.py` (saved reports) and `api/_engine.js` (live) collect comments that mention the topic from the public HN Algolia API. Typo matching is switched off and a strict whole-word filter keeps only real mentions, so "Rust" never matches "trust". The saved-data pipeline excludes monthly hiring threads, redacts email addresses, and lines comments up oldest first with dates.
 2. **One request.** All of it goes to Savant at once. Seeing the whole period side by side is what lets it group people into camps and compare early comments with late ones. Chunking would lose exactly that.
 3. **Every quote checked.** Savant has to cite the comment id for every quote. Hivemind looks up that comment and checks that the quote is in it word for word. Failures are removed, and the report says how many.
 
@@ -57,6 +61,9 @@ The site shows the pipeline and the numbers from every real run, including the c
 
 In total, 114 of 120 quotes were found word for word. The other 6 were removed before anything was shown.
 
+
+**Saved-report note:** The currently published reports were generated before the hiring-thread filter was added. Re-run `pipeline/topics.py` and `pipeline/reports.js` to refresh them without hiring-thread noise; that re-run requires a SubQ API key and uses Savant credits.
+
 ## Saved comparisons
 
 Both sets of comments go into the same request. Comments are tagged by side, and a quote only counts if it is found in a comment from the side it is credited to.
@@ -73,8 +80,9 @@ Rust vs Zig was run live from the site's compare form (last 90 days), then saved
 
 - **Saved reports** open instantly. Each has its own link, such as `#rust`, and a "Share on X" button.
 - **Live runs** work on any topic from the last 7, 30 or 90 days, up to 350K tokens. They take about 2 to 4 minutes.
+- Live runs that hit the server's collection time budget are marked partial and show the requested date range alongside the range actually searched.
 - Each visitor gets a few live runs per hour. The server holds the SubQ key, so nobody has to bring one.
-- Quotes link to the comment on Hacker News. Usernames are not shown.
+- Quotes link to the comment on Hacker News. Usernames are not shown. Email addresses are redacted from locally generated raw datasets; those raw datasets are not committed to the public repository. The published saved-report JSON files were checked and contain no email addresses.
 
 ![Mobile](docs/img/mobile.png)
 
@@ -95,8 +103,19 @@ Deploy on Vercel with `SUBQ_API_KEY` set. `api/pulse.js` is a plain Node functio
 
 - `api/_engine.js`: fetching, the prompt, the single Savant request (streamed), quote checks.
 - `api/pulse.js`: the live endpoint. Streams NDJSON with keep-alives.
-- `pipeline/hn.py`, `pipeline/topics.py`: fetch and filter comments for saved topics.
+- `pipeline/hn.py`, `pipeline/topics.py`, `pipeline/filters.py`: fetch, filter, and redact comments for saved topics. Raw topic datasets are generated locally and are intentionally gitignored because public HN comments can contain personal contact details.
 - `pipeline/reports.js`, `pipeline/compares.js`, `pipeline/build_site.py`: build the saved reports, comparisons and the page.
 - `pipeline/share.js`: one share page per report with its own link preview card.
 
 Built for SubQ's Contextmaxxing competition, on `subq-savant-1.4`. Comment data comes from the public Hacker News API.
+
+## Tests
+
+```bash
+node --test tests/quote-verification.test.js
+python -m unittest discover -s tests
+```
+
+## AI assistance
+
+AI tools were used to assist with parts of the implementation, debugging and documentation. The project direction and final submission are by Fawaz Ibrahim.

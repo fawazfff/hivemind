@@ -32,26 +32,39 @@ module.exports = async (req, res) => {
     w({ stage: 'fetching', days });
     const end = Math.floor(now / 1000), start = end - days * 86400;
     if (pair) {
-      const sets = await Promise.all(pair.map(t => grab(t, start, end, 30000)));
-      sets.forEach((all, i) => { if (all.length < 25) throw new Error(`Only ${all.length} comment${all.length === 1 ? '' : 's'} mentioned "${pair[i]}" in the last ${days} days. Try a longer period or a more common topic.`); });
+      const fetched = await Promise.all(pair.map(t => grab(t, start, end, 30000)));
+      const sets = fetched.map(x => x.comments), coverage = fetched.map(x => x.coverage);
+      sets.forEach((all, i) => {
+        if (all.length < 25) {
+          const c = coverage[i];
+          throw new Error(c.complete
+            ? `Only ${all.length} comments mentioned "${pair[i]}" in the last ${days} days. Try a longer period or a more common topic.`
+            : `The search timed out. Found ${all.length} comments for "${pair[i]}" only from ${c.searched_from} to ${c.searched_to} of the requested ${c.requested_from} to ${c.requested_to} window. Try a shorter period.`);
+        }
+      });
       const ids = new Set(sets[0].map(c => c.id));
       const a = E.cap(sets[0], MAX_TOKENS / 2), bb = E.cap(sets[1].filter(c => !ids.has(c.id)), MAX_TOKENS / 2);
       const tokens = Math.round([...a, ...bb].reduce((x, c) => x + E.block(c).length, 0) / 4);
-      w({ start: true, compare: true, comments: a.length + bb.length, tokens });
+      w({ start: true, compare: true, comments: a.length + bb.length, tokens, coverage });
       const { raw, ...r } = await E.compare(pair[0], a, pair[1], bb, process.env.SUBQ_API_KEY);
       clearInterval(hb);
-      return w({ done: true, compare: true, ...r, seconds: Math.round((Date.now() - t0) / 1000), days });
+      return w({ done: true, compare: true, ...r, coverage, seconds: Math.round((Date.now() - t0) / 1000), days });
     }
     const esc = topic.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[ -]+/g, '[\\s-]*');
     const rx = new RegExp(`(^|[^\\p{L}\\p{N}])${esc}(?=$|[^\\p{L}\\p{N}])`, 'iu');
-    const all = await E.fetchHN(topic.includes(' ') ? `"${topic}"` : topic, rx, start, end, { maxMs: 35000 });
-    if (all.length < 25) throw new Error(`Only ${all.length} comment${all.length === 1 ? '' : 's'} mentioned "${topic}" in the last ${days} days. Try a longer period or a more common topic.`);
+    const fetched = await E.fetchHN(topic.includes(' ') ? `"${topic}"` : topic, rx, start, end, { maxMs: 35000 });
+    const all = fetched.comments, coverage = fetched.coverage;
+    if (all.length < 25) {
+      throw new Error(coverage.complete
+        ? `Only ${all.length} comments mentioned "${topic}" in the last ${days} days. Try a longer period or a more common topic.`
+        : `The search timed out. Found ${all.length} comments only from ${coverage.searched_from} to ${coverage.searched_to} of the requested ${coverage.requested_from} to ${coverage.requested_to} window. Try a shorter period.`);
+    }
     const comments = E.cap(all, MAX_TOKENS);
     const tokens = Math.round(comments.reduce((a, c) => a + E.block(c).length, 0) / 4);
-    w({ start: true, matched: all.length, comments: comments.length, tokens });
+    w({ start: true, matched: all.length, comments: comments.length, tokens, coverage });
     const r = await E.run(topic, comments, process.env.SUBQ_API_KEY);
     clearInterval(hb);
-    w({ done: true, ...r, matched: all.length, seconds: Math.round((Date.now() - t0) / 1000), days, months: E.monthly(comments) });
+    w({ done: true, ...r, matched: all.length, coverage, seconds: Math.round((Date.now() - t0) / 1000), days, months: E.monthly(comments) });
   } catch (e) { clearInterval(hb); w({ error: String(e.message || e) }); }
   finally { active--; res.end(); }
 };

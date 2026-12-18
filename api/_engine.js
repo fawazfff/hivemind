@@ -1,6 +1,8 @@
 // Hivemind engine: every comment goes to SubQ Savant in ONE request; every quote is re-checked against the comment it is credited to.
 const API = 'https://api.subq.ai/v1/responses', MODEL = 'subq-savant-1.4';
 const ALGOLIA = 'https://hn.algolia.com/api/v1/search_by_date';
+const EMAIL_RE = /(?<![\w.+-])[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}(?![\w.-])/gi;
+const JOB_THREAD_RE = /^\s*(?:ask hn:\s*)?who (?:is hiring|wants to be hired)\b/i;
 
 const norm = s => String(s).replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2013\u2014]/g, '-').replace(/[*_#>|`]/g, '').replace(/\s+/g, ' ').toLowerCase().trim();
 const day = t => new Date(t * 1000).toISOString().slice(0, 10);
@@ -20,13 +22,27 @@ async function fetchHN(query, rx, start, end, { maxMs = 40000 } = {}) {
     if (!j) throw new Error('Could not reach Hacker News search. Try again in a minute.');
     if (j.nbHits > 1000 && step > 6 * 3600) { step /= 2; continue; }
     for (const h of j.hits) {
-      const text = unhtml(h.comment_text);
+      const story = h.story_title || '';
+      if (JOB_THREAD_RE.test(story)) continue;
+      const text = unhtml(h.comment_text).replace(EMAIL_RE, '[email redacted]');
       if (text.length < 40 || !rx.test(text)) continue;
-      out.set(h.objectID, { id: h.objectID, t: h.created_at_i, story: h.story_title || '', text });
+      out.set(h.objectID, { id: h.objectID, t: h.created_at_i, story, text });
     }
     t2 = t; step = Math.min(step * 1.5, 4 * 86400);
   }
-  return [...out.values()].sort((a, b) => a.t - b.t);
+  const comments = [...out.values()].sort((a, b) => a.t - b.t);
+  const complete = t2 <= start;
+  return {
+    comments,
+    coverage: {
+      complete,
+      requested_from: day(start),
+      requested_to: day(end),
+      searched_from: day(t2),
+      searched_to: day(end),
+      reason: complete ? null : 'time_budget'
+    }
+  };
 }
 
 function cap(comments, maxTokens) {

@@ -1,7 +1,9 @@
 """Fetch the comment sets behind the saved reports. Writes data/topics/<slug>.json."""
 import json, os, sys, time, datetime as dt
 sys.path.insert(0, os.path.dirname(__file__)); from hn import fetch, cap, block
+from filters import public_comments
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+os.makedirs(os.path.join(R, 'data', 'topics'), exist_ok=True)
 D = lambda s: int(dt.datetime.strptime(s, '%Y-%m-%d').replace(tzinfo=dt.timezone.utc).timestamp())
 NOW = int(time.time())
 TOPICS = {
@@ -18,6 +20,7 @@ for slug in (sys.argv[1:] or TOPICS):
     import re; rx = re.compile(pat)
     com = fetch(c['query'], '.', c['start'], NOW, step_days=4, log=print)
     com = [x for x in com if rx.search(x['text'])]
+    com = public_comments(com)
     full = len(com); com = cap(com, c['cap'])
     toks = round(sum(len(block(x)) for x in com) / 4)
     json.dump({'slug': slug, 'title': c['title'], 'query': c['query'], 'pattern': c['pattern'], 'start': c['start'], 'end': NOW, 'matched': full, 'comments': com},
