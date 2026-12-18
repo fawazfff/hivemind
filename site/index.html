@@ -543,7 +543,7 @@ function renderVs(c,saved){
   const nm=t=>String(t||'').replace(/\b[Ss]et A\b|^A\b/g,c.a.title).replace(/\b[Ss]et B\b|^B\b/g,c.b.title).replace(/\bA's\b/g,c.a.title+"'s").replace(/\bB's\b/g,c.b.title+"'s");
   $('vs-t').innerHTML=`${esc(c.a.title)}<em>vs</em>${esc(c.b.title)}`;
   $('vs-verdict').textContent=nm(c.verdict);
-  const coverageNotes=(c.coverage||[]).filter(x=>!x.complete).map((x,i)=>'<span><b>Partial search for '+esc(i===0?c.a.title:c.b.title)+'.</b> Searched '+fdate(x.searched_from)+' to '+fdate(x.searched_to)+' of the requested '+fdate(x.requested_from)+' to '+fdate(x.requested_to)+' window.</span>');
+  const coverageNotes=(c.coverage||[]).map((x,i)=>({ ...x, index:i })).filter(x=>!x.complete).map(x=>'<span><b>Partial search for '+esc(x.index===0?c.a.title:c.b.title)+'.</b> Searched '+fdate(x.searched_from)+' to '+fdate(x.searched_to)+' of the requested '+fdate(x.requested_from)+' to '+fdate(x.requested_to)+' window.</span>');
   $('vs-meta').innerHTML=[
     '<span><b>'+(c.a.comments+c.b.comments).toLocaleString()+'</b> comments read</span>',
     '<span><b>'+fmtK(c.tokens)+'</b> tokens in one request</span>',
