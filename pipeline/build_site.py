@@ -6,7 +6,7 @@ rep = []
 for s in ORDER:
     p = os.path.join(R, 'site', 'reports', s + '.json')
     if os.path.exists(p):
-        j = json.load(open(p)); rep.append({'slug': s, 'title': j['title'], 'comments': j['comments'], 'tokens': j['tokens'], 'seconds': j['seconds'], 'ok': j['checked']['ok'], 'dropped': j['checked']['dropped']})
+        j = json.load(open(p)); rep.append({'slug': s, 'title': j['title'], 'comments': j['comments'], 'tokens': j['tokens'], 'seconds': j['seconds'], 'ok': j['checked']['ok'], 'dropped': j['checked']['dropped'], 'filtered': j['checked'].get('filtered', 0)})
 VS = ['rust-vs-zig', 'vibe-coding-vs-claude-code', 'kubernetes-vs-self-hosting']
 cmp = []
 for s in VS:
