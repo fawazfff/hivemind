@@ -2,7 +2,7 @@
 
 **What Hacker News really thinks, read across the comments that matter.**
 
-| 36,463 | 1.5M | 114 of 120 | 52 of 54 |
+| 36,463 | 1.5M | 114 of 120 | 50 of 54 |
 |---|---|---|---|
 | comments read across 6 saved reports | tokens in a single Savant request | report quotes verified word for word | quotes verified across 3 head-to-head comparisons |
 
@@ -63,10 +63,10 @@ The site shows the pipeline and the numbers from every real run, including the c
 | Self-hosting | 4,047 | 692K | Jun 2025 to Dec 2026 | 152 s | 20 / 20 |
 | Remote work and return to office | 3,193 | 739K | Jul 2024 to Dec 2026 | 139 s | 19 / 20 |
 
-In total, 114 of 120 quotes were found word for word. The other 6 were removed before anything was shown.
+Across the six saved reports, 114 of 120 quotes were found word for word. Across the three saved comparisons, 50 of 54 displayed quotes remain after verification and the additional hiring-thread evidence filter.
 
 
-**Saved-report note:** The currently published reports were generated before the hiring-thread filter was added. Re-run `pipeline/topics.py` and `pipeline/reports.js` to refresh them without hiring-thread noise; that re-run requires a SubQ API key and uses Savant credits.
+**Saved-report note:** The original reports were generated before the hiring-thread filter was added. The saved comparison evidence has since been sanitized to remove a claim supported by a monthly hiring-thread comment. This deterministic cleanup did not rerun Savant or use credits. The original corpus totals and analysis remain historical run metrics. Run `python pipeline/sanitize_reports.py` after adding or regenerating saved reports to apply the same evidence filter.
 
 ## Saved comparisons
 
@@ -75,7 +75,7 @@ Both sets of comments go into the same request. Comments are tagged by side, and
 | Pair | Comments read | Tokens, one request | Time | Quotes verified |
 |---|---|---|---|---|
 | [Rust vs Zig](https://hivemind-savant.vercel.app/rust-vs-zig) | 1,061 + 543 | 249K | 97 s | 18 / 18 |
-| [Vibe coding vs Claude Code](https://hivemind-savant.vercel.app/vibe-coding-vs-claude-code) | 3,392 + 3,359 | 1.21M | 129 s | 17 / 18 |
+| [Vibe coding vs Claude Code](https://hivemind-savant.vercel.app/vibe-coding-vs-claude-code) | 3,392 + 3,359 | 1.21M | 129 s | 15 / 18 |
 | [Kubernetes vs Self-hosting](https://hivemind-savant.vercel.app/kubernetes-vs-self-hosting) | 2,629 + 3,537 | 1.21M | 113 s | 17 / 18 |
 
 Rust vs Zig was run live from the site's compare form (last 90 days), then saved.
