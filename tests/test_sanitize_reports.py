@@ -46,10 +46,6 @@ class SavedReportSanitizationTests(unittest.TestCase):
         self.assertEqual(clean["checked"]["filtered"], 2)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
     def test_saved_report_writer_produces_valid_json_with_real_newline(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -66,6 +62,11 @@ if __name__ == "__main__":
             changed = sanitize_saved_reports(root)
             self.assertEqual(len(changed), 1)
             written = target.read_text(encoding="utf-8")
-            self.assertTrue(written.endswith("\\n"))
-            self.assertFalse(written.endswith("\\\\n"))
+            self.assertTrue(written.endswith(chr(10)))
+            self.assertFalse(written.endswith(chr(92) + "n"))
             self.assertIsInstance(json.loads(written), dict)
+
+
+if __name__ == "__main__":
+    unittest.main()
+
