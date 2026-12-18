@@ -488,7 +488,7 @@ function render(r,saved){
   $('camps').innerHTML=r.camps.map(c=>`<article class="camp"><h4>${esc(c.name)}</h4><div class="share"><div class="track"><i style="width:${W[c.share]||40}%"></i></div>${esc(c.share||'')} share</div><p>${esc(c.summary)}</p>${c.quotes.map(quote).join('')}</article>`).join('');
   $('shifts').innerHTML=r.shifts.map(s=>`<article class="shift"><h4>${esc(s.shift)}</h4><div class="pair"><div><div class="lbl hand">earlier</div>${quote(s.early)}</div><div><div class="lbl hand">later</div>${quote(s.late)}</div></div></article>`).join('');
   $('problems').innerHTML=r.problems.map(p=>`<li><h4>${esc(p.problem)}</h4>${quote(p)}</li>`).join('');
-  $('checked').textContent=`${r.checked.ok} quotes shown, every one found word for word in the comment it links to.`+(r.checked.dropped?` ${r.checked.dropped} more ${r.checked.dropped>1?'were':'was'} removed because they could not be found.`:'');
+  $('checked').textContent=`${r.checked.ok} quotes shown, every one found word for word in the comment it links to.`+(r.checked.dropped?` ${r.checked.dropped} more ${r.checked.dropped>1?'were':'was'} removed because they could not be found.`:'')+(r.checked.filtered?` ${r.checked.filtered} additional citations from monthly hiring threads were excluded from this saved report.`:'');
   const url=location.origin+'/'+(saved?r.slug:'');
   const text=`Hacker News on ${r.title}, read from ${r.comments.toLocaleString()} comments in one go: ${r.verdict}`.slice(0,230);
   $('share-x').href='https://x.com/intent/post?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(url);
@@ -542,7 +542,7 @@ function renderVs(c,saved){
   $('vs-split').innerHTML=c.split.map(x=>`<article class="split"><h4>${esc(x.title)}</h4><div class="side"><div>${lbl('a',c.a.title)}<p class="says">${esc(nm(x.a_says))}</p>${quote(x.a)}</div><div>${lbl('b',c.b.title)}<p class="says">${esc(nm(x.b_says))}</p>${quote(x.b)}</div></div></article>`).join('');
   $('vs-agree').innerHTML=c.agree.map(x=>`<article class="agree"><h4>${esc(nm(x.point))}</h4><div class="side"><div>${lbl('a',c.a.title)}${quote(x.a)}</div><div>${lbl('b',c.b.title)}${quote(x.b)}</div></div></article>`).join('');
   $('vs-only').innerHTML=[[c.a.title,c.only_a],[c.b.title,c.only_b]].map(([t,arr])=>`<div class="only"><h4>only ${esc(t)}</h4>${arr.map(o=>`<div class="item"><b>${esc(nm(o.point))}</b>${quote(o)}</div>`).join('')}</div>`).join('');
-  $('vs-checked').textContent=`${c.checked.ok} quotes shown, every one found word for word in a comment from the right side.`+(c.checked.dropped?` ${c.checked.dropped} more ${c.checked.dropped>1?'were':'was'} removed because they could not be found.`:'');
+  $('vs-checked').textContent=`${c.checked.ok} quotes shown, every one found word for word in a comment from the right side.`+(c.checked.dropped?` ${c.checked.dropped} more ${c.checked.dropped>1?'were':'was'} removed because they could not be found.`:'')+(c.checked.filtered?` ${c.checked.filtered} additional citations from monthly hiring threads were excluded from this saved comparison.`:'');
   const url=location.origin+'/'+(saved?c.slug:'');
   const text=`${c.a.title} vs ${c.b.title}, from ${(c.a.comments+c.b.comments).toLocaleString()} Hacker News comments read in one go: ${c.verdict}`.slice(0,230);
   $('vshare-x').href='https://x.com/intent/post?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(url);
