@@ -26,7 +26,19 @@ async function fetchHN(query, rx, start, end, { maxMs = 40000 } = {}) {
     }
     t2 = t; step = Math.min(step * 1.5, 4 * 86400);
   }
-  return [...out.values()].sort((a, b) => a.t - b.t);
+  const comments = [...out.values()].sort((a, b) => a.t - b.t);
+  const complete = t2 <= start;
+  return {
+    comments,
+    coverage: {
+      complete,
+      requested_from: day(start),
+      requested_to: day(end),
+      searched_from: day(t2),
+      searched_to: day(end),
+      reason: complete ? null : 'time_budget'
+    }
+  };
 }
 
 function cap(comments, maxTokens) {
