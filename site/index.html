@@ -447,7 +447,7 @@ normalise(comments[quote.id].text).includes(normalise(quote.quote))</pre>
   <span><a href="https://github.com/fawazfff/hivemind">Source on GitHub</a></span>
 </div></footer>
 <script>
-const REPORTS = [{"slug": "vibe-coding", "title": "Vibe coding", "comments": 8527, "tokens": 1510664, "seconds": 131, "ok": 18, "dropped": 2}, {"slug": "claude-code", "title": "Claude Code", "comments": 6139, "tokens": 1099950, "seconds": 125, "ok": 18, "dropped": 2}, {"slug": "rust", "title": "Rust", "comments": 8978, "tokens": 1502247, "seconds": 209, "ok": 19, "dropped": 1}, {"slug": "kubernetes", "title": "Kubernetes", "comments": 5579, "tokens": 1274760, "seconds": 305, "ok": 20, "dropped": 0}, {"slug": "self-hosting", "title": "Self-hosting", "comments": 4047, "tokens": 691885, "seconds": 152, "ok": 20, "dropped": 0}, {"slug": "remote-work", "title": "Remote work and return to office", "comments": 3193, "tokens": 738735, "seconds": 139, "ok": 19, "dropped": 1}];
+const REPORTS = [{"slug":"vibe-coding","title":"Vibe coding","comments":8527,"tokens":1510664,"seconds":131,"ok":18,"dropped":2,"filtered":0},{"slug":"claude-code","title":"Claude Code","comments":6139,"tokens":1099950,"seconds":125,"ok":18,"dropped":2,"filtered":0},{"slug":"rust","title":"Rust","comments":8978,"tokens":1502247,"seconds":209,"ok":19,"dropped":1,"filtered":0},{"slug":"kubernetes","title":"Kubernetes","comments":5579,"tokens":1274760,"seconds":305,"ok":20,"dropped":0,"filtered":0},{"slug":"self-hosting","title":"Self-hosting","comments":4047,"tokens":691885,"seconds":152,"ok":20,"dropped":0,"filtered":0},{"slug":"remote-work","title":"Remote work and return to office","comments":3193,"tokens":738735,"seconds":139,"ok":19,"dropped":1,"filtered":0}];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtK=n=>n>=1e6?(n/1e6).toFixed(2)+'M':Math.round(n/1000)+'K';
@@ -482,20 +482,13 @@ function render(r,saved){
   current=r;
   $('r-h').textContent=`${r.title} on Hacker News`;
   $('verdict').textContent=r.verdict;
-  const coverageNote=r.coverage&&!r.coverage.complete?'<span><b>Partial search.</b> Searched '+fdate(r.coverage.searched_from)+' to '+fdate(r.coverage.searched_to)+' of the requested '+fdate(r.coverage.requested_from)+' to '+fdate(r.coverage.requested_to)+' window.</span>':'';
-  $('meta').innerHTML=[
-    '<span><b>'+r.comments.toLocaleString()+'</b> comments read'+(r.matched>r.comments?' (of '+r.matched.toLocaleString()+' found)':'')+'</span>',
-    '<span><b>'+fmtK(r.tokens)+'</b> tokens in one request</span>',
-    '<span><b>'+fdate(r.from)+'</b> to <b>'+fdate(r.to)+'</b></span>',
-    '<span><b>'+r.seconds+'s</b> '+(saved?'when it was built':'to answer')+'</span>',
-    coverageNote
-  ].filter(Boolean).join('');
+  $('meta').innerHTML=[`<span><b>${r.comments.toLocaleString()}</b> comments read${r.matched>r.comments?` (of ${r.matched.toLocaleString()} found)`:''}</span>`,`<span><b>${fmtK(r.tokens)}</b> tokens in one request</span>`,`<span><b>${fdate(r.from)}</b> to <b>${fdate(r.to)}</b></span>`,`<span><b>${r.seconds}s</b> ${saved?'when it was built':'to answer'}</span>`].join('');
   chart(r.months);
   const W={large:100,medium:60,small:28};
   $('camps').innerHTML=r.camps.map(c=>`<article class="camp"><h4>${esc(c.name)}</h4><div class="share"><div class="track"><i style="width:${W[c.share]||40}%"></i></div>${esc(c.share||'')} share</div><p>${esc(c.summary)}</p>${c.quotes.map(quote).join('')}</article>`).join('');
   $('shifts').innerHTML=r.shifts.map(s=>`<article class="shift"><h4>${esc(s.shift)}</h4><div class="pair"><div><div class="lbl hand">earlier</div>${quote(s.early)}</div><div><div class="lbl hand">later</div>${quote(s.late)}</div></div></article>`).join('');
   $('problems').innerHTML=r.problems.map(p=>`<li><h4>${esc(p.problem)}</h4>${quote(p)}</li>`).join('');
-  $('checked').textContent=`${r.checked.ok} quotes shown, every one found word for word in the comment it links to.`+(r.checked.dropped?` ${r.checked.dropped} more ${r.checked.dropped>1?'were':'was'} removed because they could not be found.`:'');
+  $('checked').textContent=`${r.checked.ok} quotes shown, every one found word for word in the comment it links to.`+(r.checked.dropped?` ${r.checked.dropped} more ${r.checked.dropped>1?'were':'was'} removed because they could not be found.`:'')+(r.checked.filtered?` ${r.checked.filtered} additional citations from monthly hiring threads were excluded from this saved report.`:'');
   const url=location.origin+'/'+(saved?r.slug:'');
   const text=`Hacker News on ${r.title}, read from ${r.comments.toLocaleString()} comments in one go: ${r.verdict}`.slice(0,230);
   $('share-x').href='https://x.com/intent/post?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(url);
@@ -536,26 +529,20 @@ $('liveform').addEventListener('submit',async ev=>{
 
 
 // ---------- compare ----------
-const COMPARES = [{"slug": "rust-vs-zig", "a": "Rust", "b": "Zig", "comments": 1604, "tokens": 249323, "seconds": 97, "ok": 18, "dropped": 0}, {"slug": "vibe-coding-vs-claude-code", "a": "Vibe coding", "b": "Claude Code", "comments": 6751, "tokens": 1205556, "seconds": 129, "ok": 17, "dropped": 1}, {"slug": "kubernetes-vs-self-hosting", "a": "Kubernetes", "b": "Self-hosting", "comments": 6166, "tokens": 1209359, "seconds": 113, "ok": 17, "dropped": 1}];
+const COMPARES = [{"slug":"rust-vs-zig","a":"Rust","b":"Zig","comments":1604,"tokens":249323,"seconds":97,"ok":18,"dropped":0,"filtered":0},{"slug":"vibe-coding-vs-claude-code","a":"Vibe coding","b":"Claude Code","comments":6751,"tokens":1205556,"seconds":129,"ok":15,"dropped":1,"filtered":2},{"slug":"kubernetes-vs-self-hosting","a":"Kubernetes","b":"Self-hosting","comments":6166,"tokens":1209359,"seconds":113,"ok":17,"dropped":1,"filtered":0}];
 $('vslist').innerHTML=COMPARES.map(c=>`<button class="topic" type="button" aria-pressed="false" data-slug="${c.slug}">${esc(c.a)} <span class="vs">vs</span> ${esc(c.b)}</button>`).join('');
 $('vslist').querySelectorAll('.topic').forEach(b=>b.addEventListener('click',()=>openCompare(b.dataset.slug,true)));
 function renderVs(c,saved){
   const nm=t=>String(t||'').replace(/\b[Ss]et A\b|^A\b/g,c.a.title).replace(/\b[Ss]et B\b|^B\b/g,c.b.title).replace(/\bA's\b/g,c.a.title+"'s").replace(/\bB's\b/g,c.b.title+"'s");
   $('vs-t').innerHTML=`${esc(c.a.title)}<em>vs</em>${esc(c.b.title)}`;
   $('vs-verdict').textContent=nm(c.verdict);
-  const coverageNotes=(c.coverage||[]).map((x,i)=>({ ...x, index:i })).filter(x=>!x.complete).map(x=>'<span><b>Partial search for '+esc(x.index===0?c.a.title:c.b.title)+'.</b> Searched '+fdate(x.searched_from)+' to '+fdate(x.searched_to)+' of the requested '+fdate(x.requested_from)+' to '+fdate(x.requested_to)+' window.</span>');
-  $('vs-meta').innerHTML=[
-    '<span><b>'+(c.a.comments+c.b.comments).toLocaleString()+'</b> comments read</span>',
-    '<span><b>'+fmtK(c.tokens)+'</b> tokens in one request</span>',
-    '<span><b>'+c.seconds+'s</b> '+(saved?'when it was built':'to answer')+'</span>',
-    ...coverageNotes
-  ].join('');
+  $('vs-meta').innerHTML=[`<span><b>${(c.a.comments+c.b.comments).toLocaleString()}</b> comments read</span>`,`<span><b>${fmtK(c.tokens)}</b> tokens in one request</span>`,`<span><b>${c.seconds}s</b> ${saved?'when it was built':'to answer'}</span>`].join('');
   $('vs-moods').innerHTML=[['a',c.a,c.a_mood],['b',c.b,c.b_mood]].map(([k,s,m])=>`<div class="mood ${k}"><div class="who">${esc(s.title)}</div><p>${esc(nm(m))}</p><div class="n">${s.comments.toLocaleString()} comments, ${fdate(s.from)} to ${fdate(s.to)}</div></div>`).join('');
   const lbl=(k,t)=>`<div class="lbl ${k}"><i></i>${esc(t)}</div>`;
   $('vs-split').innerHTML=c.split.map(x=>`<article class="split"><h4>${esc(x.title)}</h4><div class="side"><div>${lbl('a',c.a.title)}<p class="says">${esc(nm(x.a_says))}</p>${quote(x.a)}</div><div>${lbl('b',c.b.title)}<p class="says">${esc(nm(x.b_says))}</p>${quote(x.b)}</div></div></article>`).join('');
   $('vs-agree').innerHTML=c.agree.map(x=>`<article class="agree"><h4>${esc(nm(x.point))}</h4><div class="side"><div>${lbl('a',c.a.title)}${quote(x.a)}</div><div>${lbl('b',c.b.title)}${quote(x.b)}</div></div></article>`).join('');
   $('vs-only').innerHTML=[[c.a.title,c.only_a],[c.b.title,c.only_b]].map(([t,arr])=>`<div class="only"><h4>only ${esc(t)}</h4>${arr.map(o=>`<div class="item"><b>${esc(nm(o.point))}</b>${quote(o)}</div>`).join('')}</div>`).join('');
-  $('vs-checked').textContent=`${c.checked.ok} quotes shown, every one found word for word in a comment from the right side.`+(c.checked.dropped?` ${c.checked.dropped} more ${c.checked.dropped>1?'were':'was'} removed because they could not be found.`:'');
+  $('vs-checked').textContent=`${c.checked.ok} quotes shown, every one found word for word in a comment from the right side.`+(c.checked.dropped?` ${c.checked.dropped} more ${c.checked.dropped>1?'were':'was'} removed because they could not be found.`:'')+(c.checked.filtered?` ${c.checked.filtered} additional citations from monthly hiring threads were excluded from this saved comparison.`:'');
   const url=location.origin+'/'+(saved?c.slug:'');
   const text=`${c.a.title} vs ${c.b.title}, from ${(c.a.comments+c.b.comments).toLocaleString()} Hacker News comments read in one go: ${c.verdict}`.slice(0,230);
   $('vshare-x').href='https://x.com/intent/post?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(url);
