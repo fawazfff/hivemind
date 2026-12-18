@@ -6,7 +6,7 @@
 |---|---|---|---|
 | comments read across 6 saved reports | tokens in a single Savant request | report quotes verified word for word | quotes verified across 3 head-to-head comparisons |
 
-Hivemind collects every Hacker News comment that mentions a topic (8,527 of them for "vibe coding") and gives all of them to **SubQ Savant in a single request**, up to 1.5 million tokens. Savant maps the camps of opinion, how the conversation moved over time, and what people actually complain about. Every quote is checked word for word against the comment it links to.
+Hivemind collects matching Hacker News comments across the selected period, excluding monthly hiring threads, and gives the resulting corpus to **SubQ Savant in a single request**, up to 1.5 million tokens. Savant maps the camps of opinion, how the conversation moved over time, and what people actually complain about. Every quote is checked word for word against the comment it links to.
 
 Live site: https://hivemind-savant.vercel.app
 Built for SubQ Contextmaxxing, **Best Document Intelligence ($5,000 prize)**.
@@ -61,6 +61,9 @@ The site shows the pipeline and the numbers from every real run, including the c
 
 In total, 114 of 120 quotes were found word for word. The other 6 were removed before anything was shown.
 
+
+**Saved-report note:** The currently published reports were generated before the hiring-thread filter was added. Re-run `pipeline/topics.py` and `pipeline/reports.js` to refresh them without hiring-thread noise; that re-run requires a SubQ API key and uses Savant credits.
+
 ## Saved comparisons
 
 Both sets of comments go into the same request. Comments are tagged by side, and a quote only counts if it is found in a comment from the side it is credited to.
@@ -79,7 +82,7 @@ Rust vs Zig was run live from the site's compare form (last 90 days), then saved
 - **Live runs** work on any topic from the last 7, 30 or 90 days, up to 350K tokens. They take about 2 to 4 minutes.
 - Live runs that hit the server's collection time budget are marked partial and show the requested date range alongside the range actually searched.
 - Each visitor gets a few live runs per hour. The server holds the SubQ key, so nobody has to bring one.
-- Quotes link to the comment on Hacker News. Usernames are not shown.
+- Quotes link to the comment on Hacker News. Usernames are not shown. Email addresses are redacted from locally generated raw datasets; those raw datasets are not committed to the public repository. The published saved-report JSON files were checked and contain no email addresses.
 
 ![Mobile](docs/img/mobile.png)
 
@@ -100,7 +103,7 @@ Deploy on Vercel with `SUBQ_API_KEY` set. `api/pulse.js` is a plain Node functio
 
 - `api/_engine.js`: fetching, the prompt, the single Savant request (streamed), quote checks.
 - `api/pulse.js`: the live endpoint. Streams NDJSON with keep-alives.
-- `pipeline/hn.py`, `pipeline/topics.py`: fetch and filter comments for saved topics.
+- `pipeline/hn.py`, `pipeline/topics.py`, `pipeline/filters.py`: fetch, filter, and redact comments for saved topics. Raw topic datasets are generated locally and are intentionally gitignored because public HN comments can contain personal contact details.
 - `pipeline/reports.js`, `pipeline/compares.js`, `pipeline/build_site.py`: build the saved reports, comparisons and the page.
 - `pipeline/share.js`: one share page per report with its own link preview card.
 
