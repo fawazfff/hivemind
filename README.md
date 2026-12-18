@@ -108,7 +108,7 @@ Deploy on Vercel with `SUBQ_API_KEY` set. `api/pulse.js` is a plain Node functio
 - `api/_engine.js`: fetching, the prompt, the single Savant request (streamed), quote checks.
 - `api/pulse.js`: the live endpoint. Streams NDJSON with keep-alives.
 - `pipeline/hn.py`, `pipeline/topics.py`, `pipeline/filters.py`: fetch, filter, and redact comments for saved topics. Raw topic datasets are generated locally and are intentionally gitignored because public HN comments can contain personal contact details.
-- `pipeline/reports.js`, `pipeline/compares.js`, `pipeline/build_site.py`: build the saved reports, comparisons and the page.
+- `pipeline/reports.js`, `pipeline/compares.js`, `pipeline/sanitize_reports.py`, `pipeline/build_site.py`: build the saved reports, remove hiring-thread evidence from saved outputs, and build the page.
 - `pipeline/share.js`: one share page per report with its own link preview card.
 
 Built for SubQ's Contextmaxxing competition, on `subq-savant-1.4`. Comment data comes from the public Hacker News API.
