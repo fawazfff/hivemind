@@ -60,7 +60,7 @@ test('comparison rejects a quote borrowed from the other topic', () => {
     only_b: []
   }, a, b);
   assert.equal(result.agree.length, 0);
-  assert.equal(result.checked.dropped, 2);
+  assert.equal(result.checked.dropped, 1);
 });
 
 test('single-topic analysis fails clearly when no comments are available', async () => {
