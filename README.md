@@ -23,7 +23,7 @@ Demo video (1:45, with narration): [docs/demo.mp4](docs/demo.mp4)
 
 ![Share card](site/og/rust.png)
 
-**X entry post:** Add the public post URL here after publishing.
+**X entry post:** [View the original SubQ competition post](https://x.com/fawaztechyt_/status/2133711244586828251).
 
 
 ## The problem
