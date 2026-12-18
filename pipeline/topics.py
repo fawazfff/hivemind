@@ -3,6 +3,7 @@ import json, os, sys, time, datetime as dt
 sys.path.insert(0, os.path.dirname(__file__)); from hn import fetch, cap, block
 from filters import public_comments
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+os.makedirs(os.path.join(R, 'data', 'topics'), exist_ok=True)
 D = lambda s: int(dt.datetime.strptime(s, '%Y-%m-%d').replace(tzinfo=dt.timezone.utc).timestamp())
 NOW = int(time.time())
 TOPICS = {
