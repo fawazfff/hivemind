@@ -11,6 +11,8 @@ Hivemind collects matching Hacker News comments across the selected period, excl
 Live site: https://hivemind-savant.vercel.app
 Built for SubQ Contextmaxxing, **Best Document Intelligence ($5,000 prize)**.
 
+**Project owner and competition entrant:** Fawaz Ibrahim.
+
 Demo video (1:45, with narration): [docs/demo.mp4](docs/demo.mp4)
 
 ![Hivemind](docs/img/home.png)
@@ -21,7 +23,7 @@ Demo video (1:45, with narration): [docs/demo.mp4](docs/demo.mp4)
 
 ![Share card](site/og/rust.png)
 
-**Competition post:** Add the public X thread URL here before submitting.
+**X entry post:** Add the public post URL here after publishing.
 
 
 ## The problem
@@ -29,6 +31,8 @@ Demo video (1:45, with narration): [docs/demo.mp4](docs/demo.mp4)
 When you want to know what developers think about something, you read one thread. One thread is one moment and one crowd. The real opinion is spread across hundreds of threads and thousands of comments over months or years. Nobody can read that, and the tools that try (summarise a single thread, or score sentiment as positive or negative) can't tell you who the camps are or how they changed.
 
 ## How Hivemind solves it
+
+**Savant integration:** The app calls `https://api.subq.ai/v1/responses` with `subq-savant-1.4`. It sends the selected Hacker News comment corpus in one request, up to about 1.5M tokens, so Savant can compare opinions and changes across the full period without chunking.
 
 1. **A broad, filtered corpus.** `pipeline/hn.py` (saved reports) and `api/_engine.js` (live) collect comments that mention the topic from the public HN Algolia API. Typo matching is switched off and a strict whole-word filter keeps only real mentions, so "Rust" never matches "trust". The saved-data pipeline excludes monthly hiring threads, redacts email addresses, and lines comments up oldest first with dates.
 2. **One request.** All of it goes to Savant at once. Seeing the whole period side by side is what lets it group people into camps and compare early comments with late ones. Chunking would lose exactly that.
