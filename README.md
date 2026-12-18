@@ -1,6 +1,6 @@
 # Hivemind
 
-**What Hacker News really thinks, read from every comment.**
+**What Hacker News really thinks, read across the comments that matter.**
 
 | 36,463 | 1.5M | 114 of 120 | 52 of 54 |
 |---|---|---|---|
@@ -30,7 +30,7 @@ When you want to know what developers think about something, you read one thread
 
 ## How Hivemind solves it
 
-1. **Every comment, not a sample.** `pipeline/hn.py` (saved reports) and `api/_engine.js` (live) pull every comment that mentions the topic from the public HN Algolia API. Typo matching is switched off and a strict whole-word filter keeps only real mentions, so "Rust" never matches "trust". Comments are lined up oldest first with dates.
+1. **A broad, filtered corpus.** `pipeline/hn.py` (saved reports) and `api/_engine.js` (live) collect comments that mention the topic from the public HN Algolia API. Typo matching is switched off and a strict whole-word filter keeps only real mentions, so "Rust" never matches "trust". The saved-data pipeline excludes monthly hiring threads, redacts email addresses, and lines comments up oldest first with dates.
 2. **One request.** All of it goes to Savant at once. Seeing the whole period side by side is what lets it group people into camps and compare early comments with late ones. Chunking would lose exactly that.
 3. **Every quote checked.** Savant has to cite the comment id for every quote. Hivemind looks up that comment and checks that the quote is in it word for word. Failures are removed, and the report says how many.
 
@@ -108,6 +108,13 @@ Deploy on Vercel with `SUBQ_API_KEY` set. `api/pulse.js` is a plain Node functio
 - `pipeline/share.js`: one share page per report with its own link preview card.
 
 Built for SubQ's Contextmaxxing competition, on `subq-savant-1.4`. Comment data comes from the public Hacker News API.
+
+## Tests
+
+```bash
+node --test tests/quote-verification.test.js
+python -m unittest discover -s tests
+```
 
 ## AI assistance
 
