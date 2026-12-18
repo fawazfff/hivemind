@@ -9,6 +9,7 @@
 Hivemind collects every Hacker News comment that mentions a topic (8,527 of them for "vibe coding") and gives all of them to **SubQ Savant in a single request**, up to 1.5 million tokens. Savant maps the camps of opinion, how the conversation moved over time, and what people actually complain about. Every quote is checked word for word against the comment it links to.
 
 Live site: https://hivemind-savant.vercel.app
+Built for SubQ Contextmaxxing, **Best Document Intelligence ($5,000 prize)**.
 
 Demo video (1:45, with narration): [docs/demo.mp4](docs/demo.mp4)
 
@@ -19,6 +20,9 @@ Demo video (1:45, with narration): [docs/demo.mp4](docs/demo.mp4)
 - **Share any report.** Every saved report and comparison has its own link (like [hivemind-savant.vercel.app/rust](https://hivemind-savant.vercel.app/rust)) with a preview card showing the verdict, a real quote and the numbers.
 
 ![Share card](site/og/rust.png)
+
+**Competition post:** Add the public X thread URL here before submitting.
+
 
 ## The problem
 
@@ -101,3 +105,7 @@ Deploy on Vercel with `SUBQ_API_KEY` set. `api/pulse.js` is a plain Node functio
 - `pipeline/share.js`: one share page per report with its own link preview card.
 
 Built for SubQ's Contextmaxxing competition, on `subq-savant-1.4`. Comment data comes from the public Hacker News API.
+
+## AI assistance
+
+AI tools were used to assist with parts of the implementation, debugging and documentation. The project direction and final submission are by Fawaz Ibrahim.
